@@ -40,15 +40,15 @@ class DashboardAdministrador {
 }
 
 ElementoObservable ..|> Subject
-Proyecto ..|> ElementoObservable
-Etapa ..|> ElementoObservable
-Tarea ..|> ElementoObservable
+Proyecto --|> ElementoObservable
+Etapa --|> ElementoObservable
+Tarea --|> ElementoObservable
 
 ServicioNotificaciones ..|> Observer
 ResponsableDelProyecto ..|> Observer
 Coordinador ..|> Observer
 DashboardAdministrador ..|> Observer
 
-Subject "1" o-- "*" Observer
+ElementoObservable "1" o-- "*" Observer
 
 @enduml

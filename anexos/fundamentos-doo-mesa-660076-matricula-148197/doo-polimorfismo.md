@@ -25,7 +25,7 @@ El siguiente fragmento es el diagrama del patrón Observer del proyecto, con tod
 **Justificación técnica:**
 
 - `ElementoObservable` guarda una lista de `Observer` y no atributos con tipos concretos. Para ella, todos los observadores son iguales.
-- `Proyecto`, `Etapa` y `Tarea` comparten el comportamiento de `ElementoObservable`, por lo que las tres pueden avisar sus cambios de la misma manera.
+- `Proyecto`, `Etapa` y `Tarea` heredan de `ElementoObservable`, por lo que las tres pueden avisar sus cambios de la misma manera..
 - El mensaje es siempre el mismo, `actualizar(subject)`. La respuesta depende de la clase real del objeto que lo recibe.
 
 ## Ejemplo de Código

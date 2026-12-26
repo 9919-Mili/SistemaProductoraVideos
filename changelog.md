@@ -12,13 +12,13 @@ Este archivo se actualiza con cada Pull Request para registrar avances y correcc
 
 ---
 
-## [Release Examen Final][MESA N°660076][N°Matrícula 148197] - 28-12-2026
 
 ### Added
 
-
-- [feature/anexo-fundamentos-doo-mat-148197-mesa-660076] Agregué el anexo de los cuatro fundamentos del Diseño Orientado a Objetos para la mesa N° 660076, con un fragmento del diagrama de clases y un ejemplo de código del proyecto por cada fundamento.
+- [feature/anexo-fundamentos-doo-mat-148197-mesa-660076] [Diseño Orientado a Objetos][MESA N°660076][N°Matrícula 148197] Examen Final
+  Issue: [#118](https://github.com/9919-Mili/SistemaProductoraVideos/issues/118#issue-7298073786)
   PR: [#117](https://github.com/9919-Mili/SistemaProductoraVideos/pull/117) - @9919-Mili
+
 
 
 ## [Release Examen Final][MESA N°630302][N°Matrícula 156427] - 2026-02-12
