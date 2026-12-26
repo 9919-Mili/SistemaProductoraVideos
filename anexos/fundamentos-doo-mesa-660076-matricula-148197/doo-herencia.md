@@ -13,14 +13,13 @@ Su importancia está en que evita duplicar código. Conviene usarla cuando la re
 
 ## Ejemplo en el proyecto
 
-El siguiente fragmento parte del diagrama de Factory Method del proyecto e incluye solo la clase padre `NotificacionCreador` y sus hijas `EmailNotificacionCreador`, `SmsNotificacionCreador` y `NotificacionInternaCreador`.
+El siguiente diagrama corresponde al patrón Factory Method del proyecto. La herencia se ve entre la clase padre `NotificacionCreador` y sus hijas `EmailNotificacionCreador`, `SmsNotificacionCreador` y `NotificacionInternaCreador`.
 
+![Fragmento del diagrama de clases - Herencia](/diagramas/01-diagrama-clases/01-patron-creacional-factory-method.png)
 
-![Fragmento del diagrama de clases - Herencia](/diagramas/01-diagrama-clases/diagrama-doo-herencia-148197.png)
+[Ver diagrama en detalle](/diagramas/01-diagrama-clases/01-patron-creacional-factory-method.png)
 
-[Ver diagrama en detalle](/diagramas/01-diagrama-clases/diagrama-doo-herencia-148197.png)
-
-**Cómo refleja la herencia:** la línea continua con triángulo vacío representa la generalización y apunta a la clase padre. `NotificacionCreador` figura en cursiva porque es una clase abstracta: no se pueden crear objetos de ella, solo de sus hijas.
+**Cómo refleja la herencia:** la línea continua con triángulo vacío representa la generalización y apunta a la clase padre. `NotificacionCreador` figura en cursiva porque es una clase abstracta: no se pueden crear objetos de ella, solo de sus hijas. Las líneas punteadas hacia `Notificacion` no son herencia, sino realización de una interfaz.
 
 **Justificación técnica:**
 
@@ -37,30 +36,44 @@ interface Notificacion {
 }
 
 class EmailNotificacion implements Notificacion {
-    private String direccionCorreo = "cliente@ejemplo.com";
-
-    @Override
-    public boolean prepararNotificacion() {
-        return direccionCorreo != null;
-    }
+    private String direccionCorreo;
 
     @Override
     public void enviarNotificacion() {
         System.out.println("Email enviado a " + direccionCorreo);
     }
+
+    @Override
+    public boolean prepararNotificacion() {
+        return direccionCorreo != null;
+    }
 }
 
 class SmsNotificacion implements Notificacion {
-    private String numeroTelefono = "11-5555-5555";
+    private String numeroTelefono;
+
+    @Override
+    public void enviarNotificacion() {
+        System.out.println("SMS enviado al " + numeroTelefono);
+    }
 
     @Override
     public boolean prepararNotificacion() {
         return numeroTelefono != null;
     }
+}
+
+class NotificacionInterna implements Notificacion {
+    private Usuario usuarioDestinatario;
 
     @Override
     public void enviarNotificacion() {
-        System.out.println("SMS enviado al " + numeroTelefono);
+        System.out.println("Notificación interna enviada");
+    }
+
+    @Override
+    public boolean prepararNotificacion() {
+        return usuarioDestinatario != null;
     }
 }
 
@@ -88,13 +101,19 @@ class SmsNotificacionCreador extends NotificacionCreador {
         return new SmsNotificacion();
     }
 }
-```
 
-_`NotificacionInternaCreador` sigue la misma estructura y se omite para simplificar el fragmento._
+class NotificacionInternaCreador extends NotificacionCreador {
+    @Override
+    public Notificacion crearNotificacion() {
+        return new NotificacionInterna();
+    }
+}
+```
 
 **Justificación técnica:**
 
 - La palabra `extends` establece la herencia entre cada creador y la clase abstracta `NotificacionCreador`.
-- `EmailNotificacionCreador` y `SmsNotificacionCreador` no escriben el método `enviar()`: lo heredan. Solo redefinen `crearNotificacion()` con `@Override`.
+- `EmailNotificacionCreador`, `SmsNotificacionCreador` y `NotificacionInternaCreador` no escriben el método `enviar()`: lo heredan. Solo redefinen `crearNotificacion()` con `@Override`.
 - Donde se espera un `NotificacionCreador` se puede usar cualquiera de sus hijas y `enviar()` funciona igual (LSP).
 - Para agregar otro tipo de notificación se crea una nueva subclase, sin modificar `NotificacionCreador` ni las hijas existentes (OCP).
+

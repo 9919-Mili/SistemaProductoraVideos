@@ -14,19 +14,19 @@ Su importancia está en que quien envía el mensaje trabaja con la abstracción 
 
 ## Ejemplo en el proyecto
 
-El siguiente fragmento parte del diagrama del patrón Observer del proyecto e incluye solo las clases seleccionadas: `Etapa`, las interfaces `Subject` y `Observer`, y tres observadores concretos. Para simplificarlo, `Etapa` implementa `Subject` directamente, sin la clase intermedia `ElementoObservable`.
+El siguiente fragmento es el diagrama del patrón Observer del proyecto, con todas sus clases: las interfaces `Subject` y `Observer`, la clase abstracta `ElementoObservable`, los elementos observados `Proyecto`, `Etapa` y `Tarea`, y los observadores `ServicioNotificaciones`, `ResponsableDelProyecto`, `Coordinador` y `DashboardAdministrador`.
 
-![Fragmento del diagrama de clases - Polimorfismo](/diagramas/01-diagrama-clases/diagrama-doo-polimorfismo-148197.png)
+![Fragmento del diagrama de clases - Polimorfismo](/diagramas/01-diagrama-clases/01-patron-comportamiento-observer.png)
 
-[Ver diagrama en detalle](/diagramas/01-diagrama-clases/diagrama-doo-polimorfismo-148197.png)
+[Ver diagrama en detalle](/diagramas/01-diagrama-clases/01-patron-comportamiento-observer.png)
 
-**Cómo refleja el polimorfismo:** `ServicioNotificaciones`, `ResponsableDelProyecto` y `DashboardAdministrador` implementan la misma interfaz `Observer`. Las tres tienen el método `actualizar()`, pero cada una lo resuelve de una forma distinta.
+**Cómo refleja el polimorfismo:** `ServicioNotificaciones`, `ResponsableDelProyecto`, `Coordinador` y `DashboardAdministrador` implementan la misma interfaz `Observer`. Las cuatro tienen el método `actualizar()`, pero cada una lo resuelve de una forma distinta.
 
 **Justificación técnica:**
 
-- `Etapa` guarda una lista de `Observer` y no tres atributos con tipos concretos. Para ella, todos los observadores son iguales.
+- `ElementoObservable` guarda una lista de `Observer` y no atributos con tipos concretos. Para ella, todos los observadores son iguales.
+- `Proyecto`, `Etapa` y `Tarea` comparten el comportamiento de `ElementoObservable`, por lo que las tres pueden avisar sus cambios de la misma manera.
 - El mensaje es siempre el mismo, `actualizar(subject)`. La respuesta depende de la clase real del objeto que lo recibe.
-- Se puede sumar otro observador, como `Coordinador`, sin cambiar la clase `Etapa`.
 
 ## Ejemplo de Código
 
@@ -34,24 +34,18 @@ El siguiente fragmento parte del diagrama del patrón Observer del proyecto e in
 import java.util.ArrayList;
 import java.util.List;
 
-interface Observer {
-    void actualizar(Subject subject);
-}
-
 interface Subject {
     void agregarObserver(Observer o);
     void quitarObserver(Observer o);
     void notificar();
 }
 
-class Etapa implements Subject {
-    private String estado = "Pendiente";
-    private List<Observer> observadores = new ArrayList<>();
+interface Observer {
+    void actualizar(Subject subject);
+}
 
-    public void actualizarEstado(String nuevoEstado) {
-        this.estado = nuevoEstado;
-        notificar();
-    }
+abstract class ElementoObservable implements Subject {
+    private List<Observer> observadores = new ArrayList<>();
 
     @Override
     public void agregarObserver(Observer o) {
@@ -71,17 +65,30 @@ class Etapa implements Subject {
     }
 }
 
+class Proyecto extends ElementoObservable { }
+
+class Etapa extends ElementoObservable { }
+
+class Tarea extends ElementoObservable { }
+
 class ServicioNotificaciones implements Observer {
     @Override
     public void actualizar(Subject subject) {
-        System.out.println("Se envía un mail o WhatsApp con el cambio");
+        System.out.println("Se envía un aviso por el cambio");
     }
 }
 
 class ResponsableDelProyecto implements Observer {
     @Override
     public void actualizar(Subject subject) {
-        System.out.println("Se actualiza la lista de pendientes del responsable");
+        System.out.println("Se actualizan la vista y los pendientes del responsable");
+    }
+}
+
+class Coordinador implements Observer {
+    @Override
+    public void actualizar(Subject subject) {
+        System.out.println("El coordinador recibe una alerta de seguimiento");
     }
 }
 
@@ -95,7 +102,7 @@ class DashboardAdministrador implements Observer {
 
 **Justificación técnica:**
 
-- La línea clave es `o.actualizar(this)`. Es una sola instrucción, pero produce tres resultados distintos según el objeto que haya en la lista.
+- La línea clave es `o.actualizar(this)`. Es una sola instrucción, pero produce cuatro resultados distintos según el objeto que haya en la lista.
 - El método que se ejecuta se decide en tiempo de ejecución, de acuerdo con la clase real del objeto. Esto se conoce como enlace dinámico.
-- `Etapa` no usa `if` ni `instanceof` para distinguir a los observadores, porque depende únicamente de la interfaz `Observer` (DIP).
+- `ElementoObservable` no usa `if` ni `instanceof` para distinguir a los observadores, porque depende únicamente de la interfaz `Observer` (DIP).
 - Para agregar una nueva reacción se crea otra clase que implemente `Observer`, y el método `notificar()` no cambia (OCP).

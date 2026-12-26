@@ -15,105 +15,105 @@ Su importancia está en que reduce la complejidad del sistema y facilita el mant
 
 ## Ejemplo en el proyecto
 
+El siguiente diagrama corresponde al patrón Factory Method del proyecto. La abstracción se ve en la interfaz `Notificacion` y en la clase abstracta `NotificacionCreador`.
 
-El siguiente fragmento parte del diagrama de DIP del proyecto e incluye solo las clases vinculadas con la abstracción: `Etapa`, `Usuario`, `Observacion`, `Adjunto` y las interfaces `IExtractorNombre` e `IAgregarObjeto`.
+![Fragmento del diagrama de clases - Abstracción](/diagramas/01-diagrama-clases/01-patron-creacional-factory-method.png)
 
-![Fragmento del diagrama de clases - Abstracción](/diagramas/01-diagrama-clases/diagrama-doo-abstraccion-148197.png)
+[Ver diagrama en detalle](/diagramas/01-diagrama-clases/01-patron-creacional-factory-method.png)
 
-
-[Ver diagrama en detalle](/diagramas/01-diagrama-clases/diagrama-doo-abstraccion-148197.png)
-
-**Cómo refleja la abstracción:** las flechas que salen de `Etapa` llegan a interfaces y no a clases concretas. `IExtractorNombre` representa "algo que tiene un nombre" e `IAgregarObjeto` representa "algo que se puede agregar a una etapa". Las líneas punteadas con triángulo indican que `Usuario`, `Observacion` y `Adjunto` son quienes implementan esos contratos.
-
+**Cómo refleja la abstracción:** `Notificacion` representa lo esencial de cualquier notificación: se puede preparar y se puede enviar. Las líneas punteadas con triángulo vacío indican que `EmailNotificacion`, `SmsNotificacion` y `NotificacionInterna` implementan esa interfaz. La flecha "usa" muestra que `NotificacionCreador` depende de la interfaz y no de una notificación concreta.
 
 **Justificación técnica:**
 
-- `Etapa` conoce únicamente las operaciones `obtenerNombre()` y `agregarObjeto()`. No conoce la URL de un adjunto ni el texto de una observación.
-- Cada interfaz contiene solo lo esencial, porque declara un único método y no define cómo se resuelve.
-- Se reduce el acoplamiento: un cambio interno en `Adjunto` u `Observacion` no obliga a modificar `Etapa`
-
+- `Notificacion` declara las operaciones `prepararNotificacion()` y `enviarNotificacion()`, pero no define cómo se resuelven.
+- Cada clase concreta guarda su propio detalle: `direccionCorreo`, `numeroTelefono` o `usuarioDestinatario`. `NotificacionCreador` no necesita conocerlos.
+- Los creadores concretos `EmailNotificacionCreador`, `SmsNotificacionCreador` y `NotificacionInternaCreador` son los únicos que saben qué notificación se crea.
 
 ## Ejemplo de Código
 
-
 ```java
-import java.util.ArrayList;
-import java.util.List;
-
-interface IExtractorNombre {
-    String obtenerNombre();
+interface Notificacion {
+    void enviarNotificacion();
+    boolean prepararNotificacion();
 }
 
-interface IAgregarObjeto {
-    void agregarObjeto();
-}
+class EmailNotificacion implements Notificacion {
+    private String direccionCorreo;
 
-class Usuario implements IExtractorNombre {
-    private String nombre;
-
-    public Usuario(String nombre) {
-        this.nombre = nombre;
+    @Override
+    public void enviarNotificacion() {
+        System.out.println("Email enviado a " + direccionCorreo);
     }
 
     @Override
-    public String obtenerNombre() {
-        return nombre;
+    public boolean prepararNotificacion() {
+        return direccionCorreo != null;
     }
 }
 
-class Observacion implements IAgregarObjeto {
-    private String texto;
-    private IExtractorNombre autor;
+class SmsNotificacion implements Notificacion {
+    private String numeroTelefono;
 
-    public Observacion(String texto, IExtractorNombre autor) {
-        this.texto = texto;
-        this.autor = autor;
+    @Override
+    public void enviarNotificacion() {
+        System.out.println("SMS enviado al " + numeroTelefono);
     }
 
     @Override
-    public void agregarObjeto() {
-        System.out.println("Observación de " + autor.obtenerNombre() + ": " + texto);
+    public boolean prepararNotificacion() {
+        return numeroTelefono != null;
     }
 }
 
-class Adjunto implements IAgregarObjeto {
-    private String url;
-    private String descripcion;
+class NotificacionInterna implements Notificacion {
+    private Usuario usuarioDestinatario;
 
-    public Adjunto(String url, String descripcion) {
-        this.url = url;
-        this.descripcion = descripcion;
+    @Override
+    public void enviarNotificacion() {
+        System.out.println("Notificación interna enviada");
     }
 
     @Override
-    public void agregarObjeto() {
-        System.out.println("Adjunto agregado: " + descripcion + " (" + url + ")");
+    public boolean prepararNotificacion() {
+        return usuarioDestinatario != null;
     }
 }
 
-class Etapa {
-    private String nombre;
-    private IExtractorNombre responsableEtapa;
-    private List<IAgregarObjeto> elementos = new ArrayList<>();
-
-    public Etapa(String nombre, IExtractorNombre responsableEtapa) {
-        this.nombre = nombre;
-        this.responsableEtapa = responsableEtapa;
+abstract class NotificacionCreador {
+    public void enviar() {
+        Notificacion notificacion = crearNotificacion();
+        if (notificacion.prepararNotificacion()) {
+            notificacion.enviarNotificacion();
+        }
     }
 
-    public void agregarElemento(IAgregarObjeto elemento) {
-        elemento.agregarObjeto();
-        elementos.add(elemento);
-    }
+    protected abstract Notificacion crearNotificacion();
+}
 
-    public String consultarResponsable() {
-        return responsableEtapa.obtenerNombre();
+class EmailNotificacionCreador extends NotificacionCreador {
+    @Override
+    public Notificacion crearNotificacion() {
+        return new EmailNotificacion();
+    }
+}
+
+class SmsNotificacionCreador extends NotificacionCreador {
+    @Override
+    public Notificacion crearNotificacion() {
+        return new SmsNotificacion();
+    }
+}
+
+class NotificacionInternaCreador extends NotificacionCreador {
+    @Override
+    public Notificacion crearNotificacion() {
+        return new NotificacionInterna();
     }
 }
 ```
 
 **Justificación técnica:**
 
-- El método `agregarElemento()` recibe un `IAgregarObjeto`. Por eso funciona con una `Observacion`, con un `Adjunto` o con cualquier clase futura que cumpla ese contrato.
-- En el código de `Etapa` no aparecen los nombres `Usuario`, `Observacion` ni `Adjunto`. Esto demuestra que depende de abstracciones y no de clases concretas (DIP).
-- Si se incorpora un nuevo tipo de elemento, se crea otra clase que implemente `IAgregarObjeto` y `Etapa` no se modifica (OCP).
+- En `enviar()`, la variable es de tipo `Notificacion`. El método trabaja con la interfaz, sin saber si se trata de un email, un SMS o una notificación interna.
+- En `NotificacionCreador` no aparecen los nombres de las notificaciones concretas. Esto demuestra que depende de una abstracción (DIP).
+- Si se incorpora otro tipo de notificación, se agregan clases nuevas y el método `enviar()` no se modifica (OCP).

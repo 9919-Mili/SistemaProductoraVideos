@@ -14,96 +14,56 @@ Su importancia está en que evita modificaciones inválidas, reduce el acoplamie
 
 ## Ejemplo en el proyecto
 
-El siguiente fragmento parte del diagrama de clases final e incluye solo las clases seleccionadas: `Etapa`, `Observacion` y `Usuario`. Se agregaron los métodos de consulta y de validación necesarios para mostrar el fundamento.
+El siguiente fragmento es un recorte del diagrama de clases final del proyecto y muestra la clase `Observacion`, con sus atributos y métodos.
 
 ![Fragmento del diagrama de clases - Encapsulamiento](/diagramas/01-diagrama-clases/diagrama-doo-encapsulamiento-148197.png)
 
 [Ver diagrama en detalle](/diagramas/01-diagrama-clases/diagrama-doo-encapsulamiento-148197.png)
 
-**Cómo refleja el encapsulamiento:** el signo `-` indica que un miembro es privado y el signo `+`, que es público. Todos los atributos de las tres clases son privados, y solo se accede a ellos por medio de métodos públicos.
+**Cómo refleja el encapsulamiento:** los atributos `texto`, `fecha` y `autor` son privados (cuadrado rojo) y los métodos son públicos (círculo verde). Las demás clases solo pueden usar los métodos públicos.
 
 **Justificación técnica:**
 
-- El atributo `estado` de `Etapa` es privado, por lo que ninguna otra clase puede asignarle un valor directamente. El único camino es `actualizarEstado()`.
-- El método `esEstadoValido()` también es privado, porque es una regla interna que las demás clases no necesitan conocer.
-- `Usuario` mantiene privadas sus `credenciales` y ofrece `autenticar()`: verifica los datos sin mostrarlos.
-- Las relaciones entre las clases se apoyan en métodos públicos y no en la estructura interna de cada una.
+- El atributo `texto` es privado. Para modificarlo hay que usar `actualizarObservacion()` o `editarObservacion()`.
+- `Observacion` se relaciona con `Usuario` mediante el atributo privado `autor`, que se asigna en `crearObservacion()`.
+- Las demás clases dependen de los métodos públicos y no de cómo `Observacion` guarda sus datos.
 
 ## Ejemplo de Código
 
 ```java
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-class Usuario {
-    private String nombre;
-
-    public Usuario(String nombre) {
-        this.nombre = nombre;
-    }
-}
+import java.util.Date;
 
 class Observacion {
     private String texto;
+    private Date fecha;
     private Usuario autor;
 
-    public Observacion(String texto, Usuario autor) {
+    public Observacion crearObservacion(String nombreEtapaContenedora, String nombreObservacion,
+                                        Usuario nombreUsuario, String texto) {
         this.texto = texto;
-        this.autor = autor;
+        this.fecha = new Date();
+        this.autor = nombreUsuario;
+        return this;
     }
 
-    public String getTexto() {
-        return texto;
-    }
-}
-
-class Etapa {
-    private static final List<String> ESTADOS_VALIDOS =
-        List.of("Pendiente", "En curso", "Pausado", "Finalizado");
-
-    private String nombre;
-    private String estado;
-    private Usuario responsableEtapa;
-    private List<Observacion> observaciones = new ArrayList<>();
-
-    public Etapa(String nombre, Usuario responsableEtapa) {
-        this.nombre = nombre;
-        this.responsableEtapa = responsableEtapa;
-        this.estado = "Pendiente";
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public boolean actualizarEstado(String nuevoEstado) {
-        if (!esEstadoValido(nuevoEstado)) {
+    public boolean actualizarObservacion(String nombreEtapaContenedora, String nombreObservacion,
+                                         String texto) {
+        if (texto == null || texto.isEmpty()) {
             return false;
         }
-        estado = nuevoEstado;
+        this.texto = texto;
         return true;
     }
 
-    public Observacion agregarObservacion(String texto, Usuario autor) {
-        Observacion observacion = new Observacion(texto, autor);
-        observaciones.add(observacion);
-        return observacion;
-    }
-
-    public List<Observacion> getObservaciones() {
-        return Collections.unmodifiableList(observaciones);
-    }
-
-    private boolean esEstadoValido(String estado) {
-        return ESTADOS_VALIDOS.contains(estado);
+    public Observacion editarObservacion(String texto) {
+        this.texto = texto;
+        return this;
     }
 }
 ```
 
 **Justificación técnica:**
 
-- Una instrucción como `etapa.estado = "Cualquiera"` no compila fuera de la clase, porque `estado` es `private`.
-- Todo cambio pasa por `actualizarEstado()`, que solo acepta los cuatro estados definidos en el caso de uso "Actualizar Estado de la Etapa": pendiente, en curso, pausado y finalizado.
-- `getObservaciones()` devuelve una lista de solo lectura. Así, otra clase puede consultar las observaciones, pero para sumar una debe usar `agregarObservacion()`.
-- Si más adelante cambia la forma de validar los estados, se modifica solamente `Etapa` y el resto del sistema sigue funcionando igual.
+- Una instrucción como `observacion.texto = "Otro texto"` no compila fuera de la clase, porque `texto` es `private`.
+- `actualizarObservacion()` controla el cambio: si el texto está vacío, devuelve `false` y el dato no se modifica.
+- La clase administra sus propios datos, y el resto del sistema solo los cambia mediante sus métodos públicos.
