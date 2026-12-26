@@ -6,6 +6,10 @@ Este archivo se actualiza con cada Pull Request para registrar avances y correcc
 
 ## [Unreleased]
 
+- [feature/anexo-fundamentos-doo-mat-148197-mesa-660076]  Agregué el anexo de los cuatro fundamentos del Diseño Orientado a Objetos para la mesa N° 660076, con un fragmento del diagrama de clases y un ejemplo de código del proyecto por cada fundamento.
+ PR: []
+
+
 - [feature/anexo-fundamentos-doo-156880]  Anexo con una explicacion de cada fundamento del Diseño Orientado a Objetos, con archivos explicando de manera mas detallada de cada fundamento y como se aplica en el proyecto.
  PR: [#115](https://github.com/9919-Mili/SistemaProductoraVideos/pull/115) - @zikoloogo
 
